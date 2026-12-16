@@ -336,7 +336,21 @@ async function finishExam() {
 // ====================================================================
 //  Question rendering (exam, review)
 // ====================================================================
+const PAL = ['#0b6b46', '#c9a24a', '#2b7bb9', '#b8503c', '#7a5cb5'];
+function pieSVG(ch, lg) {
+  const R = 78, cx = 90, cy = 90; let a0 = -Math.PI / 2; const tot = ch.v.reduce((x, y) => x + y, 0);
+  const arcs = ch.v.map((v, i) => { const a1 = a0 + (v / tot) * 2 * Math.PI; const big = a1 - a0 > Math.PI ? 1 : 0; const d = `M${cx},${cy} L${cx + R * Math.cos(a0)},${cy + R * Math.sin(a0)} A${R},${R} 0 ${big} 1 ${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)} Z`; a0 = a1; return `<path d="${d}" fill="${PAL[i % 5]}" stroke="var(--card)" stroke-width="2"/>`; }).join('');
+  const leg = ch.l.map((l, i) => `<g transform="translate(200,${34 + i * 28})"><rect width="14" height="14" rx="3" fill="${PAL[i % 5]}"/><text x="22" y="12" font-size="13">${esc(L(l, lg))} — ${ch.v[i]}%</text></g>`).join('');
+  return `<svg class="chart" viewBox="0 0 400 190" role="img"><text x="200" y="16" text-anchor="middle" font-size="13" font-weight="700">${esc(L(ch.t, lg))}</text><g transform="translate(0,6)">${arcs}</g>${leg}</svg>`;
+}
+function lineSVG(ch, lg) {
+  const W = 420, H = 230, pad = 36, max = Math.max(...ch.v) * 1.15, step = (W - pad * 2) / (ch.v.length - 1);
+  const xy = ch.v.map((v, i) => [pad + i * step, H - 40 - (v / max) * (H - 80)]);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img"><text x="${W / 2}" y="18" text-anchor="middle" font-size="13" font-weight="700">${esc(L(ch.t, lg))}</text><line x1="${pad}" y1="${H - 40}" x2="${W - pad}" y2="${H - 40}" stroke="var(--line)" stroke-width="2"/><polyline fill="none" stroke="var(--pri)" stroke-width="3" points="${xy.map((p) => p.join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--pri)"/><text x="${p[0]}" y="${p[1] - 10}" text-anchor="middle" font-size="12" font-weight="700">${ch.v[i]}</text><text x="${p[0]}" y="${H - 20}" text-anchor="middle" font-size="12">${esc(L(ch.l[i], lg))}</text>`).join('')}</svg>`;
+}
+function tableHTML(tb, lg) { return `<div class="scroll" style="margin-bottom:14px"><table class="tbl" style="max-width:420px;margin:0 auto"><thead><tr>${tb.h.map((h) => `<th>${esc(L(h, lg))}</th>`).join('')}</tr></thead><tbody>${tb.r.map((r) => `<tr>${r.map((c) => `<td>${esc(L(c, lg))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
 function chartSVG(ch, lg) {
+  if (ch.k === 'pie') return pieSVG(ch, lg); if (ch.k === 'line') return lineSVG(ch, lg);
   const W = 420, H = 230, pad = 34, max = Math.max(...ch.v) * 1.15, bw = (W - pad * 2) / ch.v.length;
   const bars = ch.v.map((v, i) => { const h = (v / max) * (H - 70), x = pad + i * bw + bw * 0.18, y = H - 36 - h; return `<rect x="${x}" y="${y}" width="${bw * 0.64}" height="${h}" rx="5" fill="var(--pri)" opacity="${0.55 + 0.45 * (v / Math.max(...ch.v))}"/><text x="${x + bw * 0.32}" y="${y - 6}" text-anchor="middle" font-size="13" font-weight="700">${v}</text><text x="${x + bw * 0.32}" y="${H - 16}" text-anchor="middle" font-size="12">${esc(L(ch.l[i], lg))}</text>`; }).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img"><text x="${W / 2}" y="18" text-anchor="middle" font-size="13" font-weight="700">${esc(L(ch.t, lg))}</text><line x1="${pad}" y1="${H - 36}" x2="${W - pad}" y2="${H - 36}" stroke="var(--line)" stroke-width="2"/>${bars}</svg>`;
@@ -349,6 +363,7 @@ function qHTML(q, lg, o = {}) {
   if (q.k === 'cmp') {
     head = P('p_cmp') + `<div class="cmp"><div><small>${tl(lg, 'colA')}</small>${esc(L(q.cmp.A, lg))}</div><div><small>${tl(lg, 'colB')}</small>${esc(L(q.cmp.B, lg))}</div></div>${q.cmp.cond ? `<div class="cond">${esc(L(q.cmp.cond, lg))}</div>` : '<div style="height:10px"></div>'}`;
   } else if (q.ch) head = `<div class="qtext">${esc(L(q.q, lg))}</div>${chartSVG(q.ch, lg)}`;
+  else if (q.tb) head = `<div class="qtext">${esc(L(q.q, lg))}</div>${tableHTML(q.tb, lg)}`;
   else if (c === 'analogy') head = P('p_analogy') + `<div class="pair" dir="${lg === 'ar' ? 'rtl' : 'ltr'}">${esc(q.q)}</div>`;
   else if (c === 'odd') head = P('p_odd');
   else if (c === 'vocab') head = `<div class="qtext">${esc(q.q)}</div>`;
