@@ -1,0 +1,1 @@
+{"name":"qudurat-exam","version":"1.0.0","private":true,"description":"Qudurat (General Aptitude Test) simulator – Arabic/English, web + mobile","scripts":{"start":"node server.js","build:bank":"node tools/build.mjs"},"engines":{"node":">=18"}}
