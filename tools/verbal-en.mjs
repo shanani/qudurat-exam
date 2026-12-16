@@ -32,7 +32,7 @@ export const ODD = [
   ['school subjects', 'misc', C('physics,chemistry,biology,mathematics,geography,history,grammar,literature')],
   ['emotions', 'misc', C('joy,sadness,anger,fear,love,anxiety,hope,surprise')],
   ['seasons', 'time', C('summer,winter,spring,autumn')],
-  ['electrical appliances', 'things', C('phone,computer,television,air conditioner,refrigerator,washing machine,fan,iron')],
+  ['electrical appliances', 'things', C('phone,computer,television,air conditioner,refrigerator,washing machine,fan,kettle')],
   ['days of the week', 'time', C('Saturday,Sunday,Monday,Tuesday,Wednesday,Thursday,Friday')],
 ];
 export const COMP = [

@@ -34,7 +34,7 @@ function verbal(D, lang, seed, prefix, nAna, nOdd, extraItems = [], nVocab = 900
   while (cnt < nOdd && g++ < nOdd * 40) {
     const ci = r.R(0, D.ODD.length - 1); const [cn, cg, mem] = D.ODD[ci]; if (mem.length < 6) continue;
     const pool = D.ODD.filter((x) => x[1] !== cg); const [on, , om] = r.pick(pool);
-    const four = r.sample(mem, 3); const odd = r.pick(om); const key = [...four].sort().join() + odd; if (seenO.has(key)) continue; seenO.add(key);
+    const four = r.sample(mem, 3); const odd = r.pick(om); if (mem.includes(odd)) continue; const key = [...four].sort().join() + odd; if (seenO.has(key)) continue; seenO.add(key);
     const all = r.shuffle([...four, odd]);
     out.push({ c: 'odd', d: r.R(1, 2), q: null, o: all, a: all.indexOf(odd), e: L ? `جميع الكلمات من ${cn} ما عدا «${odd}» فهي من ${on}.` : `All are ${cn} except "${odd}", which belongs to ${on}.` }); cnt++;
   }
