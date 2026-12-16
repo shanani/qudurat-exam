@@ -32,3 +32,8 @@ Rebuild: `npm run build:bank`. Add your own licensed content: see `content/READM
 
 ## Layout
 `server.js` API + static · `index.html`, `js/app.js` student app · `admin.html`, `js/admin.js` admin · `js/i18n.js` strings · `data/*.js` generated banks · `tools/` generators · `sw.js` offline cache.
+
+## Free static hosting (no server, no accounts)
+The app also runs as a plain static site (history is then stored in each user's browser). With GitHub Pages:
+**Settings → Pages → Build and deployment → Deploy from a branch → pick the branch → `/ (root)` → Save.**
+The site appears at `https://<user>.github.io/<repo>/`. For accounts and the admin page, host `server.js` on any Node host (Render, Railway, a VPS).

@@ -475,7 +475,7 @@ async function render(arg) {
 }
 (async () => {
   setLang(lang);
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   await Data.init(); view = 'home'; render();
 })();
 })();
