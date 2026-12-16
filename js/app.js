@@ -3,8 +3,8 @@
 // ====================================================================
 //  Config
 // ====================================================================
-const CATS = { verbal: ['analogy', 'completion', 'error', 'rc', 'odd'], quant: ['comparison', 'arithmetic', 'algebra', 'geometry', 'stats'] };
-const MIX = { verbal: { completion: 6, analogy: 8, error: 4, rc: 6, odd: 6 }, quant: { comparison: 8, arithmetic: 8, algebra: 5, geometry: 5, stats: 4 } };
+const CATS = { verbal: ['analogy', 'completion', 'error', 'rc', 'odd', 'vocab'], quant: ['comparison', 'arithmetic', 'algebra', 'geometry', 'stats'] };
+const MIX = { verbal: { completion: 6, analogy: 7, vocab: 3, error: 4, rc: 6, odd: 4 }, quant: { comparison: 8, arithmetic: 8, algebra: 5, geometry: 5, stats: 4 } };
 const SEC_TIME = 25 * 60; // seconds per full-simulation section
 const CMP_KEYS = ['cmpA', 'cmpB', 'cmpEq', 'cmpUnk'];
 const LET = { ar: ['أ', 'ب', 'ج', 'د'], en: ['A', 'B', 'C', 'D'] };
@@ -351,6 +351,7 @@ function qHTML(q, lg, o = {}) {
   } else if (q.ch) head = `<div class="qtext">${esc(L(q.q, lg))}</div>${chartSVG(q.ch, lg)}`;
   else if (c === 'analogy') head = P('p_analogy') + `<div class="pair" dir="${lg === 'ar' ? 'rtl' : 'ltr'}">${esc(q.q)}</div>`;
   else if (c === 'odd') head = P('p_odd');
+  else if (c === 'vocab') head = `<div class="qtext">${esc(q.q)}</div>`;
   else if (c === 'completion') head = P('p_completion') + `<div class="qtext">${esc(q.q).replace(/_{3,}/g, '<span class="blank"></span>')}</div>`;
   else if (c === 'error') { let i = 0; head = P('p_error') + `<div class="qtext">${esc(q.q).replace(/\[\[(.+?)\]\]/g, (_, w) => `<span class="mk"><sup>${lets[i++]}</sup>${w}</span>`)}</div>`; }
   else if (c === 'rc') { const p = Bank.passage(q); head = `<div class="passage"><h4>📄 ${esc(p?.t || '')}</h4>${esc(p?.x || '')}</div><div class="qtext">${esc(q.q)}</div>`; }
