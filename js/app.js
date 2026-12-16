@@ -18,7 +18,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = (a) => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del: (k) => { try { localStorage.removeItem(k); } catch {} } };
-let lang = localStorage.getItem('qd.lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
+const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let lang = ls.get('qd.lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
 const tl = (lg, k, v) => { let s = (I18N[lg] && I18N[lg][k]) ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replaceAll(`{${a}}`, b); return s; };
 const t = (k, v) => tl(lang, k, v);
 const L = (x, lg = lang) => (x && typeof x === 'object' ? x[lg] : x);
@@ -49,7 +50,7 @@ const Data = {
     const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'error'); e.code = j.error; e.status = r.status; throw e; } return j;
   },
   async init() {
-    try { const c = await this.req('/config'); this.api = true; this.allowReg = c.allowRegistration; } catch { this.api = false; }
+    try { const c = await this.req('/config'); if (c.api !== true) throw 0; this.api = true; this.allowReg = c.allowRegistration; } catch { this.api = false; }
     if (this.api) { try { this.user = (await this.req('/me')).user; } catch { this.user = null; } }
     else this.user = { id: 'local', name: t('guest'), role: 'student', local: true };
     if (this.user) await this.loadAttempts();
@@ -103,8 +104,8 @@ function composeSection(type, lg, seen, scale = 1, diff = 0) {
 //  State
 // ====================================================================
 let view = 'home'; let E = null; let tick = null;
-const setLang = (lg) => { lang = lg; localStorage.setItem('qd.lang', lg); document.documentElement.lang = lg; document.documentElement.dir = lg === 'ar' ? 'rtl' : 'ltr'; };
-const setTheme = (th) => { localStorage.setItem('qd.theme', th); document.documentElement.dataset.theme = th; };
+const setLang = (lg) => { lang = lg; ls.set('qd.lang', lg); document.documentElement.lang = lg; document.documentElement.dir = lg === 'ar' ? 'rtl' : 'ltr'; };
+const setTheme = (th) => { ls.set('qd.theme', th); document.documentElement.dataset.theme = th; };
 const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
 
 // ====================================================================
