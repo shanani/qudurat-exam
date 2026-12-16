@@ -19,8 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
         with:
-          enablement: true
+          node-version: 22
+      - name: Rebuild question bank
+        run: node tools/build.mjs
       - name: Assemble static site
         run: |
           mkdir _site

@@ -33,7 +33,10 @@ Rebuild: `npm run build:bank`. Add your own licensed content: see `content/READM
 ## Layout
 `server.js` API + static · `index.html`, `js/app.js` student app · `admin.html`, `js/admin.js` admin · `js/i18n.js` strings · `data/*.js` generated banks · `tools/` generators · `sw.js` offline cache.
 
-## Free static hosting (no server, no accounts)
+## Free static hosting with auto-deploy (no server, no accounts)
 The app also runs as a plain static site (history is then stored in each user's browser). With GitHub Pages:
 **Settings → Pages → Build and deployment → Deploy from a branch → pick the branch → `/ (root)` → Save.**
 The site appears at `https://<user>.github.io/<repo>/`. For accounts and the admin page, host `server.js` on any Node host (Render, Railway, a VPS).
+
+**Auto-deploy:** `.github/workflows/pages.yml` rebuilds the question bank and redeploys the site on every push.
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. After that every push updates the site (Actions tab shows progress).
