@@ -11,7 +11,7 @@ const write = (name, key, arr, extra = {}) => {
   console.log(name, arr.length, (body.length / 1024).toFixed(0) + ' KB');
 };
 
-function verbal(D, lang, seed, prefix, nAna, nOdd, extraItems = [], nVocab = 450) {
+function verbal(D, lang, seed, prefix, nAna, nOdd, extraItems = [], nVocab = 900) {
   const r = makeRand(seed); const out = []; const L = lang === 'ar';
   const rels = Object.keys(D.REL);
   // analogy
@@ -70,12 +70,12 @@ function loadExtra() {
   return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8')));
 }
 const extra = loadExtra();
-const quant = makeQuant(makeRand(2024), { arithmetic: 1800, algebra: 1300, geometry: 1000, stats: 900, comparison: 1100 });
+const quant = makeQuant(makeRand(2024), { arithmetic: 3600, algebra: 2600, geometry: 2000, stats: 1800, comparison: 2200 });
 for (const x of extra.filter((e) => e.lang === 'both')) quant.push({ c: x.c, d: x.d || 2, q: x.q, o: x.o, a: x.a, e: x.e || '' });
 quant.forEach((q, i) => (q.i = `q${i}`));
 const cnt = {}; quant.forEach((q) => (cnt[q.c] = (cnt[q.c] || 0) + 1)); console.log(cnt);
 fs.mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
 write('quant', 'quant', quant);
-const ar = verbal(AR, 'ar', 11, 'a', 1400, 1200, extra.filter((e) => e.lang === 'ar')); write('verbal-ar', 'verbal_ar', ar.out, { passages_ar: ar.passages });
-const en = verbal(EN, 'en', 12, 'e', 1400, 1200, extra.filter((e) => e.lang === 'en')); write('verbal-en', 'verbal_en', en.out, { passages_en: en.passages });
+const ar = verbal(AR, 'ar', 11, 'a', 2800, 2400, extra.filter((e) => e.lang === 'ar')); write('verbal-ar', 'verbal_ar', ar.out, { passages_ar: ar.passages });
+const en = verbal(EN, 'en', 12, 'e', 2800, 2400, extra.filter((e) => e.lang === 'en')); write('verbal-en', 'verbal_en', en.out, { passages_en: en.passages });
 const c2 = {}; ar.out.forEach((q) => (c2[q.c] = (c2[q.c] || 0) + 1)); console.log('ar', c2);

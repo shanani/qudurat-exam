@@ -2,7 +2,7 @@
 // Zero-dependency server: static files + JSON API (accounts, history, admin).
 // Run: node server.js   (env: PORT, ADMIN_USER, ADMIN_PASS, DATA_DIR)
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 
 const PORT = +process.env.PORT || 3000;
 const ROOT = __dirname;
@@ -133,12 +133,19 @@ async function api(req, res, url) {
 // ---------- static ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
 const PUBLIC = /^\/(index\.html|admin\.html|sw\.js|manifest\.webmanifest|(css|js|data|icons)\/[\w.\-]+)$/;
+const gz = new Map();
 function serve(req, res, url) {
   let p = decodeURIComponent(url.pathname); if (p === '/') p = '/index.html'; if (p === '/admin') p = '/admin.html';
   if (!PUBLIC.test(p)) { res.writeHead(404); return res.end('Not found'); }
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end('Not found'); }
   const ext = path.extname(f); const big = p.startsWith('/data/');
-  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': big ? 'public, max-age=86400' : 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+  const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': big ? 'public, max-age=86400' : 'no-cache', 'X-Content-Type-Options': 'nosniff' };
+  if (big && /gzip/.test(req.headers['accept-encoding'] || '')) { // question banks are large: serve a cached gzip copy
+    const st = fs.statSync(f); const c = gz.get(f);
+    if (!c || c.m !== st.mtimeMs) gz.set(f, { m: st.mtimeMs, b: zlib.gzipSync(fs.readFileSync(f), { level: 9 }) });
+    res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' }); return res.end(gz.get(f).b);
+  }
+  res.writeHead(200, headers);
   fs.createReadStream(f).pipe(res);
 }
 
