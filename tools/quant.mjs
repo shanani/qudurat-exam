@@ -169,6 +169,45 @@ const comparison = [
   (r) => { const a = r.R(2, 6), x = r.R(2, 9); const v1 = a * x + 3, v2 = a * x + 3; return cmpItem(B(`${a}س + 3`, `${a}x + 3`), B(`${a * x + 3}`, `${a * x + 3}`), 2, B(`س = ${x}`, `x = ${x}`), 1, B(`${a} × ${x} + 3 = ${v1}`, `${a} × ${x} + 3 = ${v1}`)); },
 ];
 
+
+// ---------------- Additional exam-style patterns ----------------
+arithmetic.push(
+  // pipes: fill and drain
+  (r) => { const a = r.pick([3, 4, 5, 6, 10, 12]), b = r.pick([6, 12, 15, 20, 30]); if (b <= a || (a * b) % (b - a)) return null; const T = (a * b) / (b - a);
+    return mk(r, 'arithmetic', 3, B(`يملأ أنبوب خزانًا في ${a} ساعات، ويفرغه أنبوب آخر في ${b} ساعات. إذا فُتح الأنبوبان معًا والخزان فارغ، فبعد كم ساعة يمتلئ؟`, `One pipe fills a tank in ${a} hours and another empties it in ${b} hours. With both open and the tank empty, how many hours until it is full?`), T, [a + b, (a + b) / 2, b - a, T + 2], B(`المعدل = 1/${a} − 1/${b} = ${b - a}/${a * b} ⇒ الزمن ${T}`, `Rate = 1/${a} − 1/${b} = ${b - a}/${a * b} ⇒ time ${T}`)); },
+  // Venn / sets
+  (r) => { const tot = r.R(30, 60), A = r.R(15, 30), Bv = r.R(12, 28), both = r.R(3, Math.min(A, Bv) - 2); const none = tot - (A + Bv - both); if (none < 0 || none > 12) return null;
+    return mk(r, 'arithmetic', 3, B(`في صف ${tot} طالبًا، ${A} يلعبون كرة القدم و${Bv} يلعبون السلة و${both} يلعبون اللعبتين. كم طالبًا لا يلعب أيًّا منهما؟`, `In a class of ${tot}, ${A} play football, ${Bv} play basketball and ${both} play both. How many play neither?`), none, [none + both, tot - A - Bv, A + Bv - both, none + 2], B(`من يلعب أيًّا منهما = ${A} + ${Bv} − ${both} = ${A + Bv - both}، والباقي = ${none}`, `Playing at least one = ${A} + ${Bv} − ${both} = ${A + Bv - both}; neither = ${none}`)); },
+  // round-trip average speed
+  (r) => { const [s1, s2] = r.pick([[40, 60], [60, 120], [30, 60], [50, 75], [20, 30], [60, 90]]); const avg = (2 * s1 * s2) / (s1 + s2); if (!Number.isInteger(avg)) return null;
+    return mk(r, 'arithmetic', 3, B(`ذهب سائق من مدينة إلى أخرى بسرعة ${s1} كم/ساعة وعاد في الطريق نفسه بسرعة ${s2} كم/ساعة. ما متوسط سرعته في الرحلة كاملة؟`, `A driver goes between two cities at ${s1} km/h and returns by the same road at ${s2} km/h. What is the average speed for the whole trip?`), avg, [(s1 + s2) / 2, avg + 5, avg - 4, Math.sqrt(s1 * s2)], B(`2×${s1}×${s2} ÷ (${s1}+${s2}) = ${avg}`, `2×${s1}×${s2} ÷ (${s1}+${s2}) = ${avg}`)); },
+  // percent of percent
+  (r) => { const p = r.pick([10, 20, 25, 40, 50]), q = r.pick([10, 20, 25, 50]), n = r.pick([200, 400, 500, 800, 1000, 2000]); const ans = (n * p * q) / 10000; if (!Number.isInteger(ans)) return null;
+    return mk(r, 'arithmetic', 2, B(`ما قيمة ${q}% من ${p}% من ${n}؟`, `What is ${q}% of ${p}% of ${n}?`), ans, [(n * (p + q)) / 100, ans * 2, ans / 2, (n * p) / 100], B(`${n} × ${p}/100 × ${q}/100 = ${ans}`, `${n} × ${p}/100 × ${q}/100 = ${ans}`)); },
+  // clock angle
+  (r) => { const h = r.R(1, 11), m = r.pick([0, 20, 30, 40]); let ang = Math.abs(30 * h - 5.5 * m); if (ang > 180) ang = 360 - ang; if (!Number.isInteger(ang) && ang * 2 !== Math.floor(ang * 2)) return null;
+    return mk(r, 'arithmetic', 3, B(`ما قياس الزاوية الصغرى بين عقربي الساعة عند الساعة ${h}:${String(m).padStart(2, '0')}؟`, `What is the smaller angle between the clock hands at ${h}:${String(m).padStart(2, '0')}?`), ang, [360 - ang, ang + 30, Math.abs(30 * h - 6 * m), ang + 10], B(`|30×${h} − 5.5×${m}| = ${ang}°`, `|30×${h} − 5.5×${m}| = ${ang}°`)); },
+  // three-way ratio
+  (r) => { const [a, b, c] = r.pick([[1, 2, 3], [2, 3, 5], [1, 3, 4], [2, 3, 4], [3, 4, 5]]); const k = r.R(3, 15); const tot = (a + b + c) * k;
+    return mk(r, 'arithmetic', 2, B(`وُزّع مبلغ ${tot} ريالًا على ثلاثة أشخاص بنسبة ${a}:${b}:${c}. كم نصيب الأوسط؟`, `${tot} SAR is shared among three people in the ratio ${a}:${b}:${c}. How much does the middle one get?`), b * k, [a * k, c * k, tot / 3, (a + b) * k], B(`قيمة الجزء = ${tot} ÷ ${a + b + c} = ${k}، ونصيب الأوسط = ${b} × ${k}`, `One part = ${tot} ÷ ${a + b + c} = ${k}; middle = ${b} × ${k}`)); },
+  // mixture / concentration
+  (r) => { const l1 = r.pick([10, 20, 30, 40]), p1 = r.pick([10, 20, 30]), l2 = r.pick([10, 20, 30, 40]), p2 = r.pick([40, 50, 60]); const c = (l1 * p1 + l2 * p2) / (l1 + l2); if (!Number.isInteger(c)) return null;
+    return mk(r, 'arithmetic', 3, B(`خُلط ${l1} لترًا من محلول تركيزه ${p1}% مع ${l2} لترًا من محلول تركيزه ${p2}%. ما تركيز الخليط؟`, `${l1} L of a ${p1}% solution is mixed with ${l2} L of a ${p2}% solution. What is the concentration of the mixture?`), c, [(p1 + p2) / 2, c + 5, c - 4, p2 - p1], B(`(${l1}×${p1} + ${l2}×${p2}) ÷ ${l1 + l2} = ${c}%`, `(${l1}×${p1} + ${l2}×${p2}) ÷ ${l1 + l2} = ${c}%`)); },
+  // exchange rate / unit price
+  (r) => { const n = r.R(3, 9), pr = r.R(4, 15), m = r.R(n + 2, 20); const ans = (pr * m) / n; if (!Number.isInteger(ans)) return null;
+    return mk(r, 'arithmetic', 1, B(`إذا كان ثمن ${n} أقلام ${pr * n} ريالًا، فما ثمن ${m} قلمًا؟`, `If ${n} pens cost ${pr * n} SAR, how much do ${m} pens cost?`), pr * m, [pr * m + pr, pr * n + m, (pr * n * m) / (n + 1), pr * (m - 1)], B(`سعر القلم = ${pr}، ${m} × ${pr} = ${pr * m}`, `One pen = ${pr}; ${m} × ${pr} = ${pr * m}`)); },
+);
+algebra.push(
+  // consecutive even integers
+  (r) => { const n = r.R(2, 30) * 2; const S = n + (n + 2) + (n + 4); return mk(r, 'algebra', 2, B(`مجموع ثلاثة أعداد زوجية متتالية ${S}. ما أصغرها؟`, `The sum of three consecutive even integers is ${S}. What is the smallest?`), n, [n + 2, n - 2, S / 3, n + 4], B(`الأوسط = ${S} ÷ 3 = ${n + 2} ⇒ الأصغر ${n}`, `Middle = ${S} ÷ 3 = ${n + 2} ⇒ smallest ${n}`)); },
+  // two-digit number digits
+  (r) => { const t = r.R(1, 9), u = r.R(0, 9); if (t === u) return null; const sum = t + u, N = 10 * t + u; return mk(r, 'algebra', 3, B(`عدد من رقمين مجموع رقميه ${sum}، وإذا بُدّل موضع رقميه نقص العدد بمقدار ${9 * (t - u)}. ما العدد الأصلي؟ (رقم العشرات أكبر)`, `A two-digit number has digit sum ${sum}; swapping its digits decreases it by ${9 * (t - u)}. What is the original number? (tens digit is larger)`), N, [10 * u + t, N + 9, N - 9, sum * 9], B(`الفرق = 9 × (العشرات − الآحاد) ⇒ ${t - u}، والمجموع ${sum} ⇒ ${t} و${u}`, `Difference = 9 × (tens − units) ⇒ ${t - u}; sum ${sum} ⇒ ${t} and ${u}`), {}, { pos: false }); },
+  // work out value from ratio equation
+  (r) => { const a = r.R(2, 6), b = r.R(2, 6), x = r.R(2, 12); if (a === b) return null; const L1 = a * x, R1 = b * x; const diff = Math.abs(L1 - R1); return mk(r, 'algebra', 2, B(`عددان بنسبة ${a}:${b} والفرق بينهما ${diff}. ما العدد الأكبر؟`, `Two numbers are in the ratio ${a}:${b} and differ by ${diff}. What is the larger number?`), Math.max(L1, R1), [Math.min(L1, R1), diff * 2, Math.max(L1, R1) + x, diff + x], B(`الفرق ${Math.abs(a - b)} أجزاء = ${diff} ⇒ الجزء ${x}`, `${Math.abs(a - b)} parts = ${diff} ⇒ one part ${x}`)); },
+  // absolute value equation
+  (r) => { const k = r.R(1, 9), c = r.R(2, 12); return mk(r, 'algebra', 3, B(`ما مجموع قيمتي س اللتين تحققان |س − ${k}| = ${c}؟`, `What is the sum of the two values of x satisfying |x − ${k}| = ${c}?`), 2 * k, [k, 2 * c, k + c, 2 * k + c], B(`س = ${k + c} أو ${k - c}، المجموع = ${2 * k}`, `x = ${k + c} or ${k - c}; sum = ${2 * k}`), {}, { pos: false }); },
+);
+
 export function makeQuant(r, targets) {
   const groups = { arithmetic, algebra, geometry, stats, comparison };
   const out = []; const seen = new Set(); const cmpCount = [0, 0, 0, 0];
